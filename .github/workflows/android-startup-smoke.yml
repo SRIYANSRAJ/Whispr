@@ -42,21 +42,11 @@ jobs:
           script: |
             adb logcat -c
             adb install app/build/outputs/apk/debug/app-debug.apk
-            if ! adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.aistudio.voxadictation.lxdhux; then
-              adb logcat -d -v threadtime > startup-logcat.txt
-              cat startup-logcat.txt
-              exit 1
-            fi
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.aistudio.voxadictation.lxdhux || { adb logcat -d -v threadtime > startup-logcat.txt; cat startup-logcat.txt; exit 1; }
             sleep 15
             adb logcat -d -v threadtime > startup-logcat.txt
-            if ! adb shell pidof com.aistudio.voxadictation.lxdhux; then
-              cat startup-logcat.txt
-              exit 1
-            fi
-            if grep -A2 'FATAL EXCEPTION' startup-logcat.txt | grep -q 'Process: com.aistudio.voxadictation.lxdhux'; then
-              cat startup-logcat.txt
-              exit 1
-            fi
+            adb shell pidof com.aistudio.voxadictation.lxdhux || { cat startup-logcat.txt; exit 1; }
+            grep -A2 'FATAL EXCEPTION' startup-logcat.txt | grep -q 'Process: com.aistudio.voxadictation.lxdhux' && { cat startup-logcat.txt; exit 1; }
 
       - name: Upload startup log
         if: always()
