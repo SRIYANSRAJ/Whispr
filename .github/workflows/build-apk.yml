@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build Debug APK
+    name: Build Signed Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -47,16 +47,29 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build Release APK
-        run: ./gradlew :app:assembleRelease --no-daemon
+        run: |
+          ./gradlew :app:dependencies --write-locks --no-daemon
+          ./gradlew :app:assembleRelease --write-locks --no-daemon
 
       - name: Stage APK for release
-        run: cp app/build/outputs/apk/release/app-release-unsigned.apk Whispr-release.apk
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          cp "$APK" Whispr-release.apk
 
       - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: whispr-release-apk
           path: Whispr-release.apk
+          if-no-files-found: error
+
+      - name: Upload Gradle dependency locks
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-dependency-locks
+          path: app/gradle.lockfile
           if-no-files-found: error
 
   publish-release:

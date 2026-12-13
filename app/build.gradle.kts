@@ -12,7 +12,7 @@ android {
         applicationId = "com.aistudio.voxadictation.lxdhux"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         versionName = "1.1.0"
     }
 
@@ -28,6 +28,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
         }
         debug {
             signingConfig = signingConfigs.getByName("debug")
@@ -43,6 +44,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
+}
+
+dependencyLocking {
+    lockAllConfigurations()
 }
 
 dependencies {

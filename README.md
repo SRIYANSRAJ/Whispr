@@ -39,3 +39,11 @@ SHA-256: 0B:4B:68:95:EB:B7:1A:89:1D:C8:5D:C5:F7:F8:74:AF:64:54:A6:FE:23:1A:AF:65
 4. Rebuild and reinstall.
 
 The application ID is intentionally unchanged (it must match Firebase); only the visible app name is **Whispr**.
+
+## Android builds
+
+The Gradle wrapper, JDK version (`.java-version`), Android SDK level, and plugin/dependency versions are checked in.
+Build locally with JDK 21 and `./gradlew :app:assembleRelease`. Release APKs are signed with the repository's
+stable debug key so they can be sideloaded and upgraded consistently; this key is for testing/distribution outside
+Google Play only. A Play Store release needs a private production signing key stored as a GitHub Actions secret.
+Gradle dependency locks are checked in at `app/gradle.lockfile` to keep resolved dependencies reproducible.
