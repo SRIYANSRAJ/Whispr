@@ -1,0 +1,190 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEngine(engine) {
+      return engine is string && engine in ['gemini', 'groq', 'on_device'];
+    }
+
+    function isValidMode(mode) {
+      return mode is string && mode in ['clean', 'email', 'chat', 'prompt', 'notes', 'custom', 'raw'];
+    }
+
+    function isValidNumber(val) {
+      return val is int || val is float;
+    }
+
+    function isValidUserConfig(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             isValidEngine(data.engine) &&
+             isValidMode(data.mode) &&
+             data.lang is string && data.lang.size() >= 1 && data.lang.size() <= 16 &&
+             data.wakeName is string && data.wakeName.size() >= 1 && data.wakeName.size() <= 40 &&
+             data.customInstructions is string && data.customInstructions.size() <= 2000 &&
+             data.autoPaste is bool &&
+             data.aiClean is bool &&
+             data.handsFree is bool &&
+             data.notifyOnPaste is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDictationEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.rawText is string && data.rawText.size() <= 50000 &&
+             data.outputText is string && data.outputText.size() >= 1 && data.outputText.size() <= 50000 &&
+             data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 20000 &&
+             data.rawWordCount is int && data.rawWordCount >= 0 && data.rawWordCount <= 20000 &&
+             isValidNumber(data.durationSecs) && data.durationSecs >= 0 && data.durationSecs <= 36000 &&
+             isValidMode(data.mode) &&
+             isValidEngine(data.engine) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDictionaryTerm(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.heardAs is string && data.heardAs.size() >= 1 && data.heardAs.size() <= 200 &&
+             data.writeAs is string && data.writeAs.size() >= 1 && data.writeAs.size() <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSnippet(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.trigger is string && data.trigger.size() >= 1 && data.trigger.size() <= 200 &&
+             data.expansionText is string && data.expansionText.size() >= 1 && data.expansionText.size() <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUsageEvent(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             isValidNumber(data.durationSecs) && data.durationSecs >= 0 && data.durationSecs <= 36000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow get: if isOwner(userId) && docId == 'config';
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       docId == 'config' &&
+                       incoming().keys().hasAll([
+                         'userId', 'engine', 'mode', 'lang', 'wakeName',
+                         'customInstructions', 'autoPaste', 'aiClean', 'handsFree',
+                         'notifyOnPaste', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'engine', 'mode', 'lang', 'wakeName',
+                         'customInstructions', 'autoPaste', 'aiClean', 'handsFree',
+                         'notifyOnPaste', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserConfig(incoming());
+      allow update: if isOwner(userId) &&
+                       docId == 'config' &&
+                       isValidUserConfig(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'engine', 'mode', 'lang', 'wakeName', 'customInstructions',
+                         'autoPaste', 'aiClean', 'handsFree', 'notifyOnPaste', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && docId == 'config';
+    }
+
+    match /users/{userId}/dictations/{entryId} {
+      allow get: if isOwner(userId) && isValidId(entryId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'rawText', 'outputText', 'wordCount', 'rawWordCount',
+                         'durationSecs', 'mode', 'engine', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'rawText', 'outputText', 'wordCount', 'rawWordCount',
+                         'durationSecs', 'mode', 'engine', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDictationEntry(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       isValidDictationEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'outputText', 'wordCount', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/dictionary/{termId} {
+      allow get: if isOwner(userId) && isValidId(termId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(termId) &&
+                       incoming().keys().hasAll(['userId', 'heardAs', 'writeAs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'heardAs', 'writeAs', 'createdAt', 'updatedAt']) &&
+                       isValidDictionaryTerm(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(termId) &&
+                       isValidDictionaryTerm(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['heardAs', 'writeAs', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(termId);
+    }
+
+    match /users/{userId}/snippets/{snippetId} {
+      allow get: if isOwner(userId) && isValidId(snippetId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(snippetId) &&
+                       incoming().keys().hasAll(['userId', 'trigger', 'expansionText', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'trigger', 'expansionText', 'createdAt', 'updatedAt']) &&
+                       isValidSnippet(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(snippetId) &&
+                       isValidSnippet(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['trigger', 'expansionText', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(snippetId);
+    }
+
+    match /users/{userId}/usageEvents/{eventId} {
+      allow get: if isOwner(userId) && isValidId(eventId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(eventId) &&
+                       incoming().keys().hasAll(['userId', 'durationSecs', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'durationSecs', 'createdAt']) &&
+                       isValidUsageEvent(incoming());
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(eventId);
+    }
+  }
+}

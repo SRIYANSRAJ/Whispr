@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserConfig": {
+      "title": "UserConfig",
+      "description": "Synced dictation preferences, style mode, wake phrase, and engine selection for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "engine": {
+          "type": "string",
+          "enum": ["gemini", "groq", "on_device"],
+          "description": "Selected transcription/AI engine."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["clean", "email", "chat", "prompt", "notes", "custom", "raw"],
+          "description": "Active output formatting style."
+        },
+        "lang": {
+          "type": "string",
+          "description": "BCP-47 or Whisper language code or 'auto'."
+        },
+        "wakeName": {
+          "type": "string",
+          "description": "Wake phrase name used in Command Mode (e.g. 'Voxa')."
+        },
+        "customInstructions": {
+          "type": "string",
+          "description": "User-authored prompt instructions for the Custom style."
+        },
+        "autoPaste": {
+          "type": "boolean",
+          "description": "Whether to auto-paste finished text via Accessibility."
+        },
+        "aiClean": {
+          "type": "boolean",
+          "description": "Whether AI cleanup and backtracking is enabled."
+        },
+        "handsFree": {
+          "type": "boolean",
+          "description": "Whether double-tap hands-free lock is enabled."
+        },
+        "notifyOnPaste": {
+          "type": "boolean",
+          "description": "Whether to show feedback after pasting."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when config was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when config was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "engine",
+        "mode",
+        "lang",
+        "wakeName",
+        "customInstructions",
+        "autoPaste",
+        "aiClean",
+        "handsFree",
+        "notifyOnPaste",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DictationEntry": {
+      "title": "DictationEntry",
+      "description": "A recorded and processed dictation entry in user history.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "rawText": {
+          "type": "string",
+          "description": "Raw transcript before AI cleanup."
+        },
+        "outputText": {
+          "type": "string",
+          "description": "Final cleaned and formatted text."
+        },
+        "wordCount": {
+          "type": "integer",
+          "description": "Word count of outputText."
+        },
+        "rawWordCount": {
+          "type": "integer",
+          "description": "Word count of rawText."
+        },
+        "durationSecs": {
+          "type": "number",
+          "description": "Audio duration in seconds."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["clean", "email", "chat", "prompt", "notes", "custom", "raw"],
+          "description": "Formatting style applied."
+        },
+        "engine": {
+          "type": "string",
+          "enum": ["gemini", "groq", "on_device"],
+          "description": "Engine used for transcription."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "rawText",
+        "outputText",
+        "wordCount",
+        "rawWordCount",
+        "durationSecs",
+        "mode",
+        "engine",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DictionaryTerm": {
+      "title": "DictionaryTerm",
+      "description": "Custom vocabulary replacement rule (heardAs -> writeAs).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "heardAs": {
+          "type": "string",
+          "description": "Spoken phrase to match."
+        },
+        "writeAs": {
+          "type": "string",
+          "description": "Exact spelling to substitute."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when term was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when term was updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "heardAs", "writeAs", "createdAt", "updatedAt"]
+    },
+    "Snippet": {
+      "title": "Snippet",
+      "description": "Voice macro trigger expanding to full text.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "trigger": {
+          "type": "string",
+          "description": "Spoken trigger phrase."
+        },
+        "expansionText": {
+          "type": "string",
+          "description": "Full text pasted when trigger is spoken."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when snippet was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when snippet was updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "trigger", "expansionText", "createdAt", "updatedAt"]
+    },
+    "UsageEvent": {
+      "title": "UsageEvent",
+      "description": "Rolling audio duration event for Groq quota tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "durationSecs": {
+          "type": "number",
+          "description": "Audio duration in seconds sent to Groq."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when event was recorded (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "durationSecs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserConfig" },
+      "description": "User dictation configuration document (docId = 'config')."
+    },
+    "/users/{userId}/dictations/{entryId}": {
+      "schema": { "$ref": "#/entities/DictationEntry" },
+      "description": "User dictation history entries."
+    },
+    "/users/{userId}/dictionary/{termId}": {
+      "schema": { "$ref": "#/entities/DictionaryTerm" },
+      "description": "User custom vocabulary spelling rules."
+    },
+    "/users/{userId}/snippets/{snippetId}": {
+      "schema": { "$ref": "#/entities/Snippet" },
+      "description": "User voice expansion snippets."
+    },
+    "/users/{userId}/usageEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/UsageEvent" },
+      "description": "User Groq audio quota usage events."
+    }
+  }
+}

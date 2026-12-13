@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voxa</string>
+    <string name="accessibility_service_label">Voxa Auto-Paste &amp; Command Mode</string>
+    <string name="accessibility_service_description">Allows Voxa to read selected text for Command Mode rewrites and paste clean dictated text directly into focused input fields.</string>
+    <string name="pill_notification_channel_name">Voxa Floating Pill</string>
+    <string name="pill_notification_channel_desc">Keeps the Voxa floating dictation pill ready across apps.</string>
+    <string name="pill_notification_title">Voxa is ready</string>
+    <string name="pill_notification_text">Hold or double-tap the floating pill to dictate anywhere.</string>
+    <string name="sign_in_tagline">Hold, speak, release. Clean text lands wherever your cursor is.</string>
+    <string name="sign_in_subtitle">Sign in with Google to sync your styles, dictionary, snippets, and dictation history across devices.</string>
+    <string name="sign_in_button">Sign in with Google</string>
+</resources>
