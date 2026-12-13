@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "769742956428",
+    "project_id": "gen-lang-client-0231231872",
+    "storage_bucket": "gen-lang-client-0231231872.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:769742956428:android:2df3d74afed097676598a9",
+        "android_client_info": {
+          "package_name": "com.aistudio.voxadictation.lxdhux"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "769742956428-k21fue3p192laaq88sop7p27s1qrrlng.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.voxadictation.lxdhux",
+            "certificate_hash": "98a761e4a9ff72dc3dafaab8f879d84d928653ed"
+          }
+        },
+        {
+          "client_id": "769742956428-orn8fll67v4sig9o7250jh6oob4ak5jt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0pfuMhQcA1ZFz_DuZ4SrflWyKTpYsTpw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "769742956428-orn8fll67v4sig9o7250jh6oob4ak5jt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
