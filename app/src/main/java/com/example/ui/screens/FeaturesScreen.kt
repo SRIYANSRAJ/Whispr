@@ -25,12 +25,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.model.VOXA_FEATURE_GUIDES
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.MutedMauve
-import com.example.ui.theme.PlumLine
-import com.example.ui.theme.StudioCard
-import com.example.ui.theme.WarmWhiteInk
+import com.example.model.WHISPR_FEATURE_GUIDES
+import com.example.ui.theme.WhisprAccent
+import com.example.ui.theme.WhisprMuted
+import com.example.ui.theme.WhisprLine
+import com.example.ui.theme.WhisprSurface
+import com.example.ui.theme.WhisprInk
 
 @Composable
 fun FeaturesScreen() {
@@ -46,22 +46,22 @@ fun FeaturesScreen() {
                 Text(
                     text = "Features",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = WarmWhiteInk,
+                    color = WhisprInk,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Everything Voxa can do, and how to use it. Hold your talk button or floating pill to try any of these.",
+                    text = "Everything Whispr can do, and how to use it. Hold your talk button or floating pill to try any of these.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MutedMauve,
+                    color = WhisprMuted,
                 )
             }
         }
 
-        items(VOXA_FEATURE_GUIDES, key = { it.number }) { guide ->
+        items(WHISPR_FEATURE_GUIDES, key = { it.number }) { guide ->
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StudioCard,
-                border = BorderStroke(1.dp, PlumLine),
+                color = WhisprSurface,
+                border = BorderStroke(1.dp, WhisprLine),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -70,21 +70,21 @@ fun FeaturesScreen() {
                             text = guide.number,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = HotPink,
+                            color = WhisprAccent,
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = guide.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = WarmWhiteInk,
+                            color = WhisprInk,
                         )
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = guide.description,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MutedMauve,
+                        color = WhisprMuted,
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(
@@ -94,13 +94,13 @@ fun FeaturesScreen() {
                             modifier = Modifier
                                 .width(3.dp)
                                 .height(34.dp)
-                                .background(HotPink, RoundedCornerShape(2.dp))
+                                .background(WhisprAccent, RoundedCornerShape(2.dp))
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
                             text = guide.example,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = WarmWhiteInk,
+                            color = WhisprInk,
                         )
                     }
                 }

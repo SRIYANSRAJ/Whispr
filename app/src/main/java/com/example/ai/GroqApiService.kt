@@ -44,7 +44,7 @@ class GroqApiService {
             .addFormDataPart("response_format", "text")
             .addFormDataPart(
                 "file",
-                "voxa.wav",
+                "whispr.wav",
                 wavBytes.toRequestBody("audio/wav".toMediaType())
             )
 

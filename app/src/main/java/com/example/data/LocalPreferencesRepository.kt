@@ -13,7 +13,7 @@ import com.example.model.LocalPrefs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.voxaDataStore: DataStore<Preferences> by preferencesDataStore(name = "voxa_local_prefs")
+private val Context.whisprDataStore: DataStore<Preferences> by preferencesDataStore(name = "voxa_local_prefs")
 
 class LocalPreferencesRepository(private val context: Context) {
 
@@ -25,7 +25,7 @@ class LocalPreferencesRepository(private val context: Context) {
         val PILL_OFFSET_Y = intPreferencesKey("pill_offset_y")
     }
 
-    val prefsFlow: Flow<LocalPrefs> = context.applicationContext.voxaDataStore.data.map { prefs ->
+    val prefsFlow: Flow<LocalPrefs> = context.applicationContext.whisprDataStore.data.map { prefs ->
         LocalPrefs(
             groqApiKey = prefs[Keys.GROQ_API_KEY] ?: "",
             preferredMicType = AudioDevicePreference.fromId(prefs[Keys.PREFERRED_MIC]),
@@ -36,25 +36,25 @@ class LocalPreferencesRepository(private val context: Context) {
     }
 
     suspend fun setGroqApiKey(key: String) {
-        context.applicationContext.voxaDataStore.edit { prefs ->
+        context.applicationContext.whisprDataStore.edit { prefs ->
             prefs[Keys.GROQ_API_KEY] = key.trim()
         }
     }
 
     suspend fun setPreferredMicType(device: AudioDevicePreference) {
-        context.applicationContext.voxaDataStore.edit { prefs ->
+        context.applicationContext.whisprDataStore.edit { prefs ->
             prefs[Keys.PREFERRED_MIC] = device.id
         }
     }
 
     suspend fun setFloatingPillEnabled(enabled: Boolean) {
-        context.applicationContext.voxaDataStore.edit { prefs ->
+        context.applicationContext.whisprDataStore.edit { prefs ->
             prefs[Keys.FLOATING_PILL_ENABLED] = enabled
         }
     }
 
     suspend fun setPillOffset(x: Int, y: Int) {
-        context.applicationContext.voxaDataStore.edit { prefs ->
+        context.applicationContext.whisprDataStore.edit { prefs ->
             prefs[Keys.PILL_OFFSET_X] = x
             prefs[Keys.PILL_OFFSET_Y] = y
         }

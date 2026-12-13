@@ -32,7 +32,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare debug keystore
+      - name: Prepare debug keystore (the repo ships a stable one so the SHA-1 never changes)
         run: |
           if [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
@@ -46,17 +46,17 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+      - name: Build Release APK
+        run: ./gradlew :app:assembleRelease --no-daemon
 
       - name: Stage APK for release
-        run: cp app/build/outputs/apk/debug/app-debug.apk Voxa-debug.apk
+        run: cp app/build/outputs/apk/release/app-release-unsigned.apk Whispr-release.apk
 
       - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: voxa-debug-apk
-          path: Voxa-debug.apk
+          name: whispr-release-apk
+          path: Whispr-release.apk
           if-no-files-found: error
 
   publish-release:
@@ -71,7 +71,7 @@ jobs:
       - name: Download APK artifact
         uses: actions/download-artifact@v4
         with:
-          name: voxa-debug-apk
+          name: whispr-release-apk
 
       - name: Publish APK to GitHub Releases
         env:
@@ -87,9 +87,9 @@ jobs:
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" Voxa-debug.apk --clobber
+            gh release upload "$TAG" Whispr-release.apk --clobber
           else
-            gh release create "$TAG" Voxa-debug.apk \
-              --title "Voxa Android ($TAG)" \
+            gh release create "$TAG" Whispr-release.apk \
+              --title "Whispr Android ($TAG)" \
               --notes "Automated Android APK build from commit $GITHUB_SHA"
           fi

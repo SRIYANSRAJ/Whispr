@@ -1,17 +1,24 @@
 package com.example.ui.auth
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -22,19 +29,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,197 +48,134 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
-import com.example.ui.theme.ConsoleBorder
-import com.example.ui.theme.ConsoleGlowTop
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.MutedMauve
-import com.example.ui.theme.ObsidianCanvas
-import com.example.ui.theme.PlumLine
-import com.example.ui.theme.SoftRose
-import com.example.ui.theme.StudioCard
-import com.example.ui.theme.WarmWhiteInk
+import com.example.ui.components.WhisprMark
+import com.example.ui.theme.WhisprAccent
+import com.example.ui.theme.WhisprAccentContainer
+import com.example.ui.theme.WhisprAccentSoft
+import com.example.ui.theme.WhisprBg
+import com.example.ui.theme.WhisprError
+import com.example.ui.theme.WhisprErrorContainer
+import com.example.ui.theme.WhisprGlowTop
+import com.example.ui.theme.WhisprInk
+import com.example.ui.theme.WhisprMuted
 
 @Composable
 fun AuthScreen(onAuthSuccess: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
+
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val buttonScale by animateFloatAsState(if (pressed) 0.97f else 1f, tween(120), label = "btnScale")
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    colors = listOf(ConsoleGlowTop.copy(alpha = 0.45f), ObsidianCanvas, ObsidianCanvas)
+                Brush.radialGradient(
+                    colors = listOf(WhisprGlowTop.copy(alpha = 0.55f), WhisprBg),
+                    radius = 1400f,
                 )
             )
             .safeDrawingPadding()
     ) {
+      BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 24.dp),
+                .heightIn(min = maxHeight)
+                .padding(horizontal = 28.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(
-                modifier = Modifier.widthIn(max = 480.dp),
-                horizontalAlignment = Alignment.Start,
+            Spacer(Modifier.height(1.dp))
+
+            AnimatedVisibility(
+                visible = visible,
+                enter = fadeIn(tween(600)) + slideInVertically(tween(600)) { it / 8 },
             ) {
-                // Brand Mark
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                Column(
+                    modifier = Modifier.widthIn(max = 420.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(HotPink),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Canvas(modifier = Modifier.size(22.dp)) {
-                            val bars = listOf(0.28f, 0.62f, 0.92f, 0.56f, 0.32f)
-                            val barW = size.width / 9f
-                            val step = size.width / 5f
-                            bars.forEachIndexed { idx, frac ->
-                                val bh = size.height * frac
-                                val x = idx * step + (step - barW) / 2f
-                                val y = (size.height - bh) / 2f
-                                drawRoundRect(
-                                    color = ObsidianCanvas,
-                                    topLeft = Offset(x, y),
-                                    size = Size(barW, bh),
-                                    cornerRadius = CornerRadius(barW / 2f, barW / 2f)
-                                )
-                            }
-                        }
-                    }
+                    WhisprMark(size = 84.dp)
+                    Spacer(Modifier.height(28.dp))
                     Text(
                         text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = WarmWhiteInk,
+                        style = MaterialTheme.typography.displayLarge,
+                        color = WhisprInk,
                     )
-                }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.sign_in_tagline),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = WhisprAccentSoft,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.sign_in_subtitle),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = WhisprMuted,
+                        textAlign = TextAlign.Center,
+                    )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(Modifier.height(36.dp))
 
-                // Studio Hero Banner
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, ConsoleBorder),
-                    colors = CardDefaults.cardColors(containerColor = StudioCard),
-                ) {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        Image(
-                            painter = painterResource(id = R.drawable.img_voxa_studio_hero_1797172880931),
-                            contentDescription = "Voxa studio talkback waveform backdrop",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color.Transparent,
-                                            ObsidianCanvas.copy(alpha = 0.85f)
-                                        )
-                                    )
-                                )
-                        )
-                        Text(
-                            text = "HOLD. SPEAK. RELEASE.",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = HotPink,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(16.dp)
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        AuthFeatureRow(Icons.Rounded.GraphicEq, "Dictate into any app with a floating pill")
+                        AuthFeatureRow(Icons.Rounded.AutoAwesome, "Smart clean-up with Gemini, Groq or on-device")
+                        AuthFeatureRow(Icons.Rounded.CloudSync, "Your styles and vocabulary follow you")
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = stringResource(R.string.sign_in_tagline),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = WarmWhiteInk,
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Text(
-                    text = stringResource(R.string.sign_in_subtitle),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MutedMauve,
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AuthFeatureRow(
-                        icon = Icons.Rounded.GraphicEq,
-                        title = "Floating pill & auto-paste",
-                        subtitle = "Dictate into any app and rewrite highlighted text with \"Hey Voxa\"."
-                    )
-                    AuthFeatureRow(
-                        icon = Icons.Rounded.AutoAwesome,
-                        title = "Gemini AI, Groq Whisper, or On-Device",
-                        subtitle = "Switch transcription and smart clean-up engines anytime."
-                    )
-                    AuthFeatureRow(
-                        icon = Icons.Rounded.CloudSync,
-                        title = "Personal vocabulary sync",
-                        subtitle = "Your styles, dictionary spellings, snippets, and history follow you."
-                    )
-                }
-
+            Column(
+                modifier = Modifier.widthIn(max = 420.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.height(24.dp))
                 if (errorMessage != null) {
-                    Spacer(modifier = Modifier.height(16.dp))
                     Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, SoftRose.copy(alpha = 0.5f)),
+                        color = WhisprErrorContainer,
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, WhisprError.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
                             text = errorMessage!!,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = WarmWhiteInk,
-                            modifier = Modifier.padding(14.dp)
+                            color = WhisprInk,
+                            modifier = Modifier.padding(14.dp),
                         )
                     }
+                    Spacer(Modifier.height(16.dp))
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
 
                 Button(
                     onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                         isLoading = true
                         errorMessage = null
                         onGoogleSignInClicked(
@@ -248,90 +190,68 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                                 isLoading = false
                                 errorMessage = msg
                             },
-                            onAuthCancelled = {
-                                isLoading = false
-                            }
+                            onAuthCancelled = { isLoading = false },
                         )
                     },
                     enabled = !isLoading,
-                    shape = RoundedCornerShape(14.dp),
+                    interactionSource = interaction,
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = HotPink,
-                        contentColor = WarmWhiteInk,
+                        containerColor = WhisprInk,
+                        contentColor = WhisprBg,
+                        disabledContainerColor = WhisprInk.copy(alpha = 0.6f),
+                        disabledContentColor = WhisprBg,
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp)
-                        .testTag("google_sign_in_button")
+                        .height(56.dp)
+                        .scale(buttonScale)
+                        .testTag("google_sign_in_button"),
                 ) {
                     if (isLoading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(22.dp),
-                            color = WarmWhiteInk,
-                            strokeWidth = 2.dp
+                            color = WhisprAccent,
+                            strokeWidth = 2.5.dp,
                         )
                     } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Bolt,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.size(8.dp))
                         Text(
                             text = stringResource(R.string.sign_in_button),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
             }
         }
+      }
     }
 }
 
 @Composable
-private fun AuthFeatureRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    subtitle: String,
-) {
-    Surface(
-        color = StudioCard,
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, PlumLine),
-        modifier = Modifier.fillMaxWidth(),
+private fun AuthFeatureRow(icon: ImageVector, text: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(WhisprAccentContainer),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(HotPink.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = HotPink,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = WarmWhiteInk,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MutedMauve,
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = WhisprAccentSoft,
+                modifier = Modifier.size(18.dp),
+            )
         }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = WhisprMuted,
+        )
     }
 }

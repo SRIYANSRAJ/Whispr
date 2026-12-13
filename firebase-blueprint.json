@@ -25,7 +25,7 @@
         },
         "wakeName": {
           "type": "string",
-          "description": "Wake phrase name used in Command Mode (e.g. 'Voxa')."
+          "description": "Wake phrase name used in Command Mode (e.g. 'Whispr')."
         },
         "customInstructions": {
           "type": "string",

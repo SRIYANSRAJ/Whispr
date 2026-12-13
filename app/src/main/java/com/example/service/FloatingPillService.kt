@@ -47,7 +47,7 @@ class FloatingPillService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        coordinator = VoxaGraph.coordinator(this)
+        coordinator = WhisprGraph.coordinator(this)
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
         createNotificationChannel()
@@ -252,7 +252,7 @@ class FloatingPillService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_voxa_mic)
+            .setSmallIcon(R.drawable.ic_whispr_mic)
             .setContentTitle(getString(R.string.pill_notification_title))
             .setContentText(getString(R.string.pill_notification_text))
             .setContentIntent(openPending)
@@ -270,25 +270,25 @@ class FloatingPillService : Service() {
 
         private val density = context.resources.displayMetrics.density
         private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#111010")
+            color = Color.parseColor("#0F1118")
             style = Paint.Style.FILL
         }
         private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#3A2535")
+            color = Color.parseColor("#2B3044")
             style = Paint.Style.STROKE
             strokeWidth = 1.5f * density
         }
         private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#FF2E93")
+            color = Color.parseColor("#7579F7")
             style = Paint.Style.FILL
         }
         private val badgeBarPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#111010")
+            color = Color.parseColor("#0F1118")
             strokeCap = Paint.Cap.ROUND
             strokeWidth = 2.6f * density
         }
         private val meterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#8A7A84")
+            color = Color.parseColor("#8C92A8")
             strokeCap = Paint.Cap.ROUND
             strokeWidth = 4.2f * density
         }
@@ -325,14 +325,14 @@ class FloatingPillService : Service() {
             val radius = h / 2f
 
             borderPaint.color = when (phase) {
-                is DictationPhase.Recording -> Color.parseColor("#FF2E93")
-                else -> if (phase.isBusy) Color.parseColor("#FF8CC6") else Color.parseColor("#3A2535")
+                is DictationPhase.Recording -> Color.parseColor("#7579F7")
+                else -> if (phase.isBusy) Color.parseColor("#5EEAD4") else Color.parseColor("#2B3044")
             }
 
             canvas.drawRoundRect(rect, radius, radius, bgPaint)
             canvas.drawRoundRect(rect, radius, radius, borderPaint)
 
-            // Left circular Voxa emblem
+            // Left circular Whispr emblem
             val badgeRadius = 15f * density
             val badgeCx = 24f * density
             val badgeCy = h / 2f
@@ -350,9 +350,9 @@ class FloatingPillService : Service() {
             val stepX = 11.5f * density
             val now = SystemClock.uptimeMillis()
             meterPaint.color = when {
-                phase is DictationPhase.Recording -> Color.parseColor("#FF2E93")
-                phase.isBusy -> Color.parseColor("#FF8CC6")
-                else -> Color.parseColor("#6E5966")
+                phase is DictationPhase.Recording -> Color.parseColor("#7579F7")
+                phase.isBusy -> Color.parseColor("#5EEAD4")
+                else -> Color.parseColor("#3A4060")
             }
 
             for (i in 0 until 9) {

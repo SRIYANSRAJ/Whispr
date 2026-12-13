@@ -34,12 +34,12 @@ import androidx.compose.ui.unit.dp
 import com.example.model.DictationEntry
 import com.example.model.UiState
 import com.example.ui.components.DictationEntryRow
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.MutedMauve
-import com.example.ui.theme.PlumLine
-import com.example.ui.theme.SoftRose
-import com.example.ui.theme.StudioCard
-import com.example.ui.theme.WarmWhiteInk
+import com.example.ui.theme.WhisprAccent
+import com.example.ui.theme.WhisprMuted
+import com.example.ui.theme.WhisprLine
+import com.example.ui.theme.WhisprError
+import com.example.ui.theme.WhisprSurface
+import com.example.ui.theme.WhisprInk
 
 @Composable
 fun HistoryScreen(
@@ -58,28 +58,28 @@ fun HistoryScreen(
         Text(
             text = "History",
             style = MaterialTheme.typography.headlineLarge,
-            color = WarmWhiteInk,
+            color = WhisprInk,
         )
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Search what you said", color = MutedMauve) },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = MutedMauve) },
+            placeholder = { Text("Search what you said", color = WhisprMuted) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = WhisprMuted) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { query = "" }) {
-                        Icon(Icons.Rounded.Clear, contentDescription = "Clear search", tint = MutedMauve)
+                        Icon(Icons.Rounded.Clear, contentDescription = "Clear search", tint = WhisprMuted)
                     }
                 }
             },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = HotPink,
-                unfocusedBorderColor = PlumLine,
-                focusedTextColor = WarmWhiteInk,
-                unfocusedTextColor = WarmWhiteInk,
+                focusedBorderColor = WhisprAccent,
+                unfocusedBorderColor = WhisprLine,
+                focusedTextColor = WhisprInk,
+                unfocusedTextColor = WhisprInk,
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,13 +94,13 @@ fun HistoryScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    CircularProgressIndicator(color = HotPink)
+                    CircularProgressIndicator(color = WhisprAccent)
                 }
             }
             is UiState.Error -> {
                 Text(
                     text = dictationsState.message,
-                    color = SoftRose,
+                    color = WhisprError,
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -114,14 +114,14 @@ fun HistoryScreen(
                 if (filtered.isEmpty()) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = StudioCard,
-                        border = BorderStroke(1.dp, PlumLine),
+                        color = WhisprSurface,
+                        border = BorderStroke(1.dp, WhisprLine),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
                             text = if (q.isNotEmpty()) "No matches for \"$query\"." else "No dictation history yet.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MutedMauve,
+                            color = WhisprMuted,
                             modifier = Modifier.padding(24.dp),
                         )
                     }

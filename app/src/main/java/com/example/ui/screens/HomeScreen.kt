@@ -35,17 +35,17 @@ import com.example.model.SpeechEngine
 import com.example.model.UiState
 import com.example.model.UserConfig
 import com.example.ui.GroqUsageMetrics
-import com.example.ui.VoxaStats
+import com.example.ui.WhisprStats
 import com.example.ui.components.AlertBannerCard
 import com.example.ui.components.DictationEntryRow
 import com.example.ui.components.QuotaProgressSection
 import com.example.ui.components.StudioStatsRow
 import com.example.ui.components.TalkbackConsoleCard
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.MutedMauve
-import com.example.ui.theme.PlumLine
-import com.example.ui.theme.StudioCard
-import com.example.ui.theme.WarmWhiteInk
+import com.example.ui.theme.WhisprAccent
+import com.example.ui.theme.WhisprMuted
+import com.example.ui.theme.WhisprLine
+import com.example.ui.theme.WhisprSurface
+import com.example.ui.theme.WhisprInk
 
 @Composable
 fun HomeScreen(
@@ -55,7 +55,7 @@ fun HomeScreen(
     liveReadout: String,
     bannerMessage: String?,
     waveformBars: List<Float>,
-    stats: VoxaStats,
+    stats: WhisprStats,
     groqUsage: GroqUsageMetrics,
     dictationsState: UiState<List<DictationEntry>>,
     hasMicPermission: Boolean,
@@ -88,7 +88,7 @@ fun HomeScreen(
             when {
                 !hasMicPermission -> {
                     AlertBannerCard(
-                        message = "Allow Microphone access so Voxa can listen and transcribe your voice.",
+                        message = "Allow Microphone access so Whispr can listen and transcribe your voice.",
                         actionLabel = "Grant Mic",
                         onAction = onRequestMicPermission,
                     )
@@ -130,8 +130,8 @@ fun HomeScreen(
         item {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StudioCard,
-                border = BorderStroke(1.dp, PlumLine),
+                color = WhisprSurface,
+                border = BorderStroke(1.dp, WhisprLine),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
@@ -149,13 +149,13 @@ fun HomeScreen(
                         Icon(
                             imageVector = Icons.Rounded.Layers,
                             contentDescription = null,
-                            tint = HotPink,
+                            tint = WhisprAccent,
                         )
                         Column {
                             Text(
                                 text = "Floating Pill Overlay",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = WarmWhiteInk,
+                                color = WhisprInk,
                             )
                             val subtitle = when {
                                 !hasOverlayPermission -> "Tap to grant Display over other apps"
@@ -166,7 +166,7 @@ fun HomeScreen(
                             Text(
                                 text = subtitle,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MutedMauve,
+                                color = WhisprMuted,
                             )
                         }
                     }
@@ -174,8 +174,8 @@ fun HomeScreen(
                         checked = localPrefs.floatingPillEnabled && hasOverlayPermission,
                         onCheckedChange = onToggleFloatingPill,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = WarmWhiteInk,
-                            checkedTrackColor = HotPink,
+                            checkedThumbColor = WhisprInk,
+                            checkedTrackColor = WhisprAccent,
                         ),
                         modifier = Modifier.testTag("home_floating_pill_switch")
                     )
@@ -203,11 +203,11 @@ fun HomeScreen(
                     text = "Latest",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = WarmWhiteInk,
+                    color = WhisprInk,
                 )
                 if (entries.size > 4) {
                     TextButton(onClick = onOpenSettings) {
-                        Text("${entries.size} total", color = MutedMauve)
+                        Text("${entries.size} total", color = WhisprMuted)
                     }
                 }
             }
@@ -225,14 +225,14 @@ fun HomeScreen(
             item {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = StudioCard,
-                    border = BorderStroke(1.dp, PlumLine),
+                    color = WhisprSurface,
+                    border = BorderStroke(1.dp, WhisprLine),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        text = "Nothing yet. Hold the pink button above and speak—your first dictation shows up here.",
+                        text = "Nothing yet. Hold the mic button above and speak. Your first dictation shows up here.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MutedMauve,
+                        color = WhisprMuted,
                         modifier = Modifier.padding(24.dp),
                     )
                 }

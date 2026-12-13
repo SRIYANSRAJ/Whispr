@@ -60,19 +60,20 @@ import com.example.model.AudioDevicePreference
 import com.example.model.LocalPrefs
 import com.example.model.SpeechEngine
 import com.example.model.UserConfig
-import com.example.model.VOXA_LANGUAGES
+import com.example.model.WHISPR_LANGUAGES
 import com.example.ui.GroqUsageMetrics
-import com.example.ui.VoxaStats
+import com.example.ui.WhisprStats
 import com.example.ui.components.QuotaProgressSection
-import com.example.ui.theme.ChipBorder
-import com.example.ui.theme.ElevatedPlane
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.MutedMauve
-import com.example.ui.theme.ObsidianCanvas
-import com.example.ui.theme.PlumLine
-import com.example.ui.theme.SoftRose
-import com.example.ui.theme.StudioCard
-import com.example.ui.theme.WarmWhiteInk
+import com.example.ui.theme.WhisprChipBorder
+import com.example.ui.theme.WhisprSurfaceHigh
+import com.example.ui.theme.WhisprSuccess
+import com.example.ui.theme.WhisprAccent
+import com.example.ui.theme.WhisprMuted
+import com.example.ui.theme.WhisprBg
+import com.example.ui.theme.WhisprLine
+import com.example.ui.theme.WhisprError
+import com.example.ui.theme.WhisprSurface
+import com.example.ui.theme.WhisprInk
 import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -83,7 +84,7 @@ fun SettingsScreen(
     config: UserConfig,
     localPrefs: LocalPrefs,
     availableMics: List<Pair<AudioDevicePreference, String>>,
-    stats: VoxaStats,
+    stats: WhisprStats,
     groqUsage: GroqUsageMetrics,
     diagnostics: List<String>,
     hasMicPermission: Boolean,
@@ -124,7 +125,7 @@ fun SettingsScreen(
         Text(
             text = "Settings",
             style = MaterialTheme.typography.headlineLarge,
-            color = WarmWhiteInk,
+            color = WhisprInk,
         )
 
         // 1. Speech & AI Engine
@@ -134,10 +135,10 @@ fun SettingsScreen(
                 val selected = engine == activeEngine
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = if (selected) ObsidianCanvas else ElevatedPlane.copy(alpha = 0.45f),
+                    color = if (selected) WhisprBg else WhisprSurfaceHigh.copy(alpha = 0.45f),
                     border = BorderStroke(
                         width = if (selected) 2.dp else 1.dp,
-                        color = if (selected) HotPink else PlumLine,
+                        color = if (selected) WhisprAccent else WhisprLine,
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -153,20 +154,20 @@ fun SettingsScreen(
                             selected = selected,
                             onClick = { onSelectEngine(engine) },
                             colors = RadioButtonDefaults.colors(
-                                selectedColor = HotPink,
-                                unselectedColor = MutedMauve,
+                                selectedColor = WhisprAccent,
+                                unselectedColor = WhisprMuted,
                             ),
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = engine.label,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = if (selected) HotPink else WarmWhiteInk,
+                                color = if (selected) WhisprAccent else WhisprInk,
                             )
                             Text(
                                 text = engine.subtitle,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MutedMauve,
+                                color = WhisprMuted,
                             )
                         }
                     }
@@ -178,12 +179,12 @@ fun SettingsScreen(
                 Text(
                     text = "Groq API key (stored locally on this device only)",
                     style = MaterialTheme.typography.labelLarge,
-                    color = WarmWhiteInk,
+                    color = WhisprInk,
                 )
                 OutlinedTextField(
                     value = groqKeyDraft,
                     onValueChange = { groqKeyDraft = it.trim() },
-                    placeholder = { Text("gsk_...", color = MutedMauve) },
+                    placeholder = { Text("gsk_...", color = WhisprMuted) },
                     singleLine = true,
                     visualTransformation = if (showGroqKey) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
@@ -191,12 +192,12 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = if (showGroqKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                 contentDescription = if (showGroqKey) "Hide key" else "Show key",
-                                tint = MutedMauve,
+                                tint = WhisprMuted,
                             )
                         }
                     },
                     shape = RoundedCornerShape(12.dp),
-                    colors = voxaFieldColors(),
+                    colors = whisprFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("groq_api_key_input"),
@@ -204,7 +205,7 @@ fun SettingsScreen(
                 if (groqKeyDraft != localPrefs.groqApiKey) {
                     Button(
                         onClick = { onSaveGroqKey(groqKeyDraft) },
-                        colors = ButtonDefaults.buttonColors(containerColor = HotPink, contentColor = WarmWhiteInk),
+                        colors = ButtonDefaults.buttonColors(containerColor = WhisprAccent, contentColor = WhisprInk),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .height(48.dp)
@@ -220,12 +221,12 @@ fun SettingsScreen(
         SettingsSectionCard(title = "Floating Pill & System Permissions") {
             SwitchSettingRow(
                 title = "Floating pill overlay",
-                subtitle = "Keep Voxa ready in a draggable pill over every app",
+                subtitle = "Keep Whispr ready in a draggable pill over every app",
                 checked = localPrefs.floatingPillEnabled && hasOverlayPermission,
                 onCheckedChange = onToggleFloatingPill,
                 tag = "settings_floating_pill_switch",
             )
-            HorizontalDivider(color = PlumLine)
+            HorizontalDivider(color = WhisprLine)
             PermissionStatusRow(
                 label = "Microphone",
                 granted = hasMicPermission,
@@ -258,13 +259,13 @@ fun SettingsScreen(
             OutlinedButton(
                 onClick = onTestPaste,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, HotPink),
+                border = BorderStroke(1.dp, WhisprAccent),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
                     .testTag("test_paste_button"),
             ) {
-                Text("Test paste in 3 seconds", color = HotPink, fontWeight = FontWeight.SemiBold)
+                Text("Test paste in 3 seconds", color = WhisprAccent, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -275,7 +276,7 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                VOXA_LANGUAGES.forEach { option ->
+                WHISPR_LANGUAGES.forEach { option ->
                     val selected = config.lang == option.code
                     FilterChip(
                         selected = selected,
@@ -283,16 +284,16 @@ fun SettingsScreen(
                         label = { Text(option.label) },
                         shape = CircleShape,
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = HotPink,
-                            selectedLabelColor = WarmWhiteInk,
+                            selectedContainerColor = WhisprAccent,
+                            selectedLabelColor = WhisprInk,
                             containerColor = Color.Transparent,
-                            labelColor = WarmWhiteInk,
+                            labelColor = WhisprInk,
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = selected,
-                            borderColor = ChipBorder,
-                            selectedBorderColor = HotPink,
+                            borderColor = WhisprChipBorder,
+                            selectedBorderColor = WhisprAccent,
                         ),
                         modifier = Modifier.testTag("lang_chip_${option.code}"),
                     )
@@ -308,7 +309,7 @@ fun SettingsScreen(
                     onClick = onRefreshMics,
                     modifier = Modifier.testTag("refresh_mics_button"),
                 ) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh microphones", tint = HotPink)
+                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh microphones", tint = WhisprAccent)
                 }
             }
         ) {
@@ -325,12 +326,12 @@ fun SettingsScreen(
                     RadioButton(
                         selected = selected,
                         onClick = { onSelectMic(pref) },
-                        colors = RadioButtonDefaults.colors(selectedColor = HotPink, unselectedColor = MutedMauve),
+                        colors = RadioButtonDefaults.colors(selectedColor = WhisprAccent, unselectedColor = WhisprMuted),
                     )
                     Text(
                         text = label,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = WarmWhiteInk,
+                        color = WhisprInk,
                     )
                 }
             }
@@ -345,7 +346,7 @@ fun SettingsScreen(
                 onCheckedChange = onToggleHandsFree,
                 tag = "switch_hands_free",
             )
-            HorizontalDivider(color = PlumLine)
+            HorizontalDivider(color = WhisprLine)
             SwitchSettingRow(
                 title = "Auto-paste into focused app",
                 subtitle = "Paste via Accessibility when available (always copies to clipboard too)",
@@ -353,7 +354,7 @@ fun SettingsScreen(
                 onCheckedChange = onToggleAutoPaste,
                 tag = "switch_auto_paste",
             )
-            HorizontalDivider(color = PlumLine)
+            HorizontalDivider(color = WhisprLine)
             SwitchSettingRow(
                 title = "AI clean-up",
                 subtitle = "Remove ums, repeats, and apply your selected style",
@@ -361,7 +362,7 @@ fun SettingsScreen(
                 onCheckedChange = onToggleAiClean,
                 tag = "switch_ai_clean",
             )
-            HorizontalDivider(color = PlumLine)
+            HorizontalDivider(color = WhisprLine)
             SwitchSettingRow(
                 title = "Show confirmation banner on paste",
                 subtitle = "Display live status banner after pasting",
@@ -393,27 +394,27 @@ fun SettingsScreen(
             Text(
                 text = userDisplayName?.takeIf { it.isNotBlank() } ?: "Signed-in Google Account",
                 style = MaterialTheme.typography.titleMedium,
-                color = WarmWhiteInk,
+                color = WhisprInk,
             )
             if (!userEmail.isNullOrBlank()) {
                 Text(
                     text = userEmail,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MutedMauve,
+                    color = WhisprMuted,
                 )
             }
             OutlinedButton(
                 onClick = onSignOut,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, SoftRose.copy(alpha = 0.7f)),
+                border = BorderStroke(1.dp, WhisprError.copy(alpha = 0.7f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
                     .testTag("sign_out_button"),
             ) {
-                Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = SoftRose, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = WhisprError, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Sign out", color = SoftRose, fontWeight = FontWeight.SemiBold)
+                Text("Sign out", color = WhisprError, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -421,14 +422,14 @@ fun SettingsScreen(
         SettingsSectionCard(title = "Diagnostics") {
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = ObsidianCanvas,
-                border = BorderStroke(1.dp, PlumLine),
+                color = WhisprBg,
+                border = BorderStroke(1.dp, WhisprLine),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
                     text = if (diagnostics.isEmpty()) "No activity logged yet." else diagnostics.joinToString("\n"),
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    color = MutedMauve,
+                    color = WhisprMuted,
                     modifier = Modifier.padding(12.dp),
                 )
             }
@@ -446,8 +447,8 @@ private fun SettingsSectionCard(
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = StudioCard,
-        border = BorderStroke(1.dp, PlumLine),
+        color = WhisprSurface,
+        border = BorderStroke(1.dp, WhisprLine),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -463,7 +464,7 @@ private fun SettingsSectionCard(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = WarmWhiteInk,
+                    color = WhisprInk,
                 )
                 trailingAction?.invoke()
             }
@@ -492,15 +493,15 @@ private fun SwitchSettingRow(
                 .weight(1f)
                 .padding(end = 12.dp),
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, color = WarmWhiteInk)
-            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = MutedMauve)
+            Text(text = title, style = MaterialTheme.typography.titleMedium, color = WhisprInk)
+            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = WhisprMuted)
         }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = WarmWhiteInk,
-                checkedTrackColor = HotPink,
+                checkedThumbColor = WhisprInk,
+                checkedTrackColor = WhisprAccent,
             ),
             modifier = Modifier.testTag(tag),
         )
@@ -530,31 +531,31 @@ private fun PermissionStatusRow(
             Icon(
                 imageVector = if (granted) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
                 contentDescription = null,
-                tint = if (granted) Color(0xFF4ADE80) else SoftRose,
+                tint = if (granted) WhisprSuccess else WhisprError,
                 modifier = Modifier.size(20.dp),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
-                color = WarmWhiteInk,
+                color = WhisprInk,
             )
         }
         if (granted) {
             Text(
                 text = "Enabled",
                 style = MaterialTheme.typography.labelLarge,
-                color = Color(0xFF4ADE80),
+                color = WhisprSuccess,
             )
         } else {
             OutlinedButton(
                 onClick = onAction,
                 shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, HotPink),
+                border = BorderStroke(1.dp, WhisprAccent),
                 modifier = Modifier
                     .height(48.dp)
                     .testTag(tag),
             ) {
-                Text(actionText, color = HotPink)
+                Text(actionText, color = WhisprAccent)
             }
         }
     }
@@ -568,8 +569,8 @@ private fun SummaryTile(
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = ObsidianCanvas,
-        border = BorderStroke(1.dp, PlumLine),
+        color = WhisprBg,
+        border = BorderStroke(1.dp, WhisprLine),
         modifier = modifier,
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -577,12 +578,12 @@ private fun SummaryTile(
                 text = value,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = WarmWhiteInk,
+                color = WhisprInk,
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = MutedMauve,
+                color = WhisprMuted,
             )
         }
     }

@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/ic_launcher_art_1797172880392"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- five rounded waveform bars, centred in the 66dp safe zone -->
+    <path android:pathData="M30,48h6v12h-6zM41,40h6v28h-6zM51,32h6v44h-6zM61,40h6v28h-6zM72,48h6v12h-6z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="30" android:startY="32"
+                android:endX="78" android:endY="76"
+                android:type="linear">
+                <item android:color="#A9ADFF" android:offset="0.0" />
+                <item android:color="#5EEAD4" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

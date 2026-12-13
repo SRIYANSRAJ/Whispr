@@ -198,8 +198,10 @@ class TextCleanupPipeline(
     }
 
     private fun buildWakeRegex(wakeName: String): Regex {
-        val cleanWake = wakeName.replace(Regex("[^\\w]"), "").ifEmpty { "Voxa" }
-        return Regex("^\\s*(hey|ok|okay)[,]?\\s+$cleanWake[,.!]?\\s*", RegexOption.IGNORE_CASE)
+        val cleanWake = wakeName.replace(Regex("[^\\w]"), "").ifEmpty { "Whispr" }
+        // Speech engines often hear "Whispr" as "whisper", so accept both (and the old "Voxa" default).
+        val names = listOf(cleanWake, "Whispr", "Whisper", "Voxa").distinct().joinToString("|")
+        return Regex("^\\s*(hey|ok|okay)[,]?\\s+($names)[,.!]?\\s*", RegexOption.IGNORE_CASE)
     }
 
     companion object {

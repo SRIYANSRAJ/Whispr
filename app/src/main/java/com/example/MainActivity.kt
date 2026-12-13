@@ -22,14 +22,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.core.configureAppCheck
-import com.example.service.VoxaGraph
-import com.example.ui.VoxaAppShell
-import com.example.ui.VoxaViewModel
+import com.example.service.WhisprGraph
+import com.example.ui.WhisprAppShell
+import com.example.ui.WhisprViewModel
 import com.example.ui.auth.AuthScreen
 import com.example.ui.auth.attemptAutoSignIn
 import com.example.ui.auth.authStateFlow
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.VoxaTheme
+import com.example.ui.theme.WhisprAccent
+import com.example.ui.theme.WhisprTheme
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
@@ -39,10 +39,10 @@ class MainActivity : ComponentActivity() {
         configureAppCheck(this, intent)
         enableEdgeToEdge()
 
-        val coordinator = VoxaGraph.coordinator(applicationContext)
+        val coordinator = WhisprGraph.coordinator(applicationContext)
 
         setContent {
-            VoxaTheme {
+            WhisprTheme {
                 val currentUser by Firebase.auth.authStateFlow()
                     .collectAsStateWithLifecycle(initialValue = Firebase.auth.currentUser)
 
@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            CircularProgressIndicator(color = HotPink)
+                            CircularProgressIndicator(color = WhisprAccent)
                         }
                     }
                     currentUser == null -> {
@@ -79,18 +79,18 @@ class MainActivity : ComponentActivity() {
                     else -> {
                         val user = currentUser!!
                         key(user.uid) {
-                            val vm: VoxaViewModel = viewModel(
+                            val vm: WhisprViewModel = viewModel(
                                 key = user.uid,
                                 factory = viewModelFactory {
                                     initializer {
-                                        VoxaViewModel(
+                                        WhisprViewModel(
                                             coordinator = coordinator,
                                             currentUserId = user.uid,
                                         )
                                     }
                                 }
                             )
-                            VoxaAppShell(
+                            WhisprAppShell(
                                 viewModel = vm,
                                 userEmail = user.email,
                                 userDisplayName = user.displayName,

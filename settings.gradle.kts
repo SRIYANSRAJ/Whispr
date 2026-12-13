@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Voxa"
+rootProject.name = "Whispr"
 include(":app")

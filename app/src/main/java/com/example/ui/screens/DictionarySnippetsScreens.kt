@@ -49,13 +49,13 @@ import androidx.compose.ui.unit.dp
 import com.example.model.DictionaryTerm
 import com.example.model.Snippet
 import com.example.model.UiState
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.MutedMauve
-import com.example.ui.theme.ObsidianCanvas
-import com.example.ui.theme.PlumLine
-import com.example.ui.theme.SoftRose
-import com.example.ui.theme.StudioCard
-import com.example.ui.theme.WarmWhiteInk
+import com.example.ui.theme.WhisprAccent
+import com.example.ui.theme.WhisprMuted
+import com.example.ui.theme.WhisprBg
+import com.example.ui.theme.WhisprLine
+import com.example.ui.theme.WhisprError
+import com.example.ui.theme.WhisprSurface
+import com.example.ui.theme.WhisprInk
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,12 +74,12 @@ fun RulesTabbedScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SecondaryTabRow(
             selectedTabIndex = selectedTab,
-            containerColor = ObsidianCanvas,
-            contentColor = WarmWhiteInk,
+            containerColor = WhisprBg,
+            contentColor = WhisprInk,
             indicator = {
                 TabRowDefaults.SecondaryIndicator(
                     modifier = Modifier.tabIndicatorOffset(selectedTab),
-                    color = HotPink,
+                    color = WhisprAccent,
                 )
             },
         ) {
@@ -136,21 +136,21 @@ fun DictionaryScreen(
             Text(
                 text = "Dictionary",
                 style = MaterialTheme.typography.headlineLarge,
-                color = WarmWhiteInk,
+                color = WhisprInk,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Teach Voxa names, brands, and technical terms so they are always spelled your way.",
+                text = "Teach Whispr names, brands, and technical terms so they are always spelled your way.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MutedMauve,
+                color = WhisprMuted,
             )
         }
 
         item {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StudioCard,
-                border = BorderStroke(1.dp, PlumLine),
+                color = WhisprSurface,
+                border = BorderStroke(1.dp, WhisprLine),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -160,7 +160,7 @@ fun DictionaryScreen(
                     Text(
                         text = "Add rule",
                         style = MaterialTheme.typography.titleMedium,
-                        color = WarmWhiteInk,
+                        color = WhisprInk,
                     )
                     OutlinedTextField(
                         value = heardAsDraft,
@@ -168,7 +168,7 @@ fun DictionaryScreen(
                         label = { Text("Heard as (e.g. n eight n)") },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
-                        colors = voxaFieldColors(),
+                        colors = whisprFieldColors(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("dictionary_heard_as_input"),
@@ -179,7 +179,7 @@ fun DictionaryScreen(
                         label = { Text("Write as (e.g. n8n)") },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
-                        colors = voxaFieldColors(),
+                        colors = whisprFieldColors(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("dictionary_write_as_input"),
@@ -194,8 +194,8 @@ fun DictionaryScreen(
                         },
                         enabled = heardAsDraft.isNotBlank() && writeAsDraft.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = HotPink,
-                            contentColor = WarmWhiteInk,
+                            containerColor = WhisprAccent,
+                            contentColor = WhisprInk,
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -220,7 +220,7 @@ fun DictionaryScreen(
                             .padding(24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator(color = HotPink)
+                        CircularProgressIndicator(color = WhisprAccent)
                     }
                 }
             }
@@ -228,7 +228,7 @@ fun DictionaryScreen(
                 item {
                     Text(
                         text = dictionaryState.message,
-                        color = SoftRose,
+                        color = WhisprError,
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
@@ -238,14 +238,14 @@ fun DictionaryScreen(
                     item {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = StudioCard,
-                            border = BorderStroke(1.dp, PlumLine),
+                            color = WhisprSurface,
+                            border = BorderStroke(1.dp, WhisprLine),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
                                 text = "No dictionary terms yet.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MutedMauve,
+                                color = WhisprMuted,
                                 modifier = Modifier.padding(20.dp),
                             )
                         }
@@ -278,8 +278,8 @@ private fun DictionaryTermRow(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = StudioCard,
-        border = BorderStroke(1.dp, PlumLine),
+        color = WhisprSurface,
+        border = BorderStroke(1.dp, WhisprLine),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -297,7 +297,7 @@ private fun DictionaryTermRow(
                     label = { Text("Heard as") },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
-                    colors = voxaFieldColors(),
+                    colors = whisprFieldColors(),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("dict_row_heard_${term.id}"),
@@ -305,7 +305,7 @@ private fun DictionaryTermRow(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = null,
-                    tint = HotPink,
+                    tint = WhisprAccent,
                     modifier = Modifier.size(18.dp),
                 )
                 OutlinedTextField(
@@ -314,7 +314,7 @@ private fun DictionaryTermRow(
                     label = { Text("Write as") },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
-                    colors = voxaFieldColors(),
+                    colors = whisprFieldColors(),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("dict_row_write_${term.id}"),
@@ -328,7 +328,7 @@ private fun DictionaryTermRow(
                 if (hasChanges && heard.isNotBlank() && write.isNotBlank()) {
                     Button(
                         onClick = { onSave(heard.trim(), write.trim()) },
-                        colors = ButtonDefaults.buttonColors(containerColor = HotPink, contentColor = WarmWhiteInk),
+                        colors = ButtonDefaults.buttonColors(containerColor = WhisprAccent, contentColor = WhisprInk),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.testTag("dict_save_${term.id}"),
                     ) {
@@ -345,7 +345,7 @@ private fun DictionaryTermRow(
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
                         contentDescription = "Delete rule",
-                        tint = MutedMauve,
+                        tint = WhisprMuted,
                     )
                 }
             }
@@ -374,21 +374,21 @@ fun SnippetsScreen(
             Text(
                 text = "Snippets",
                 style = MaterialTheme.typography.headlineLarge,
-                color = WarmWhiteInk,
+                color = WhisprInk,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Say a short trigger phrase and Voxa expands it into your full link, sign-off, or template.",
+                text = "Say a short trigger phrase and Whispr expands it into your full link, sign-off, or template.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MutedMauve,
+                color = WhisprMuted,
             )
         }
 
         item {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StudioCard,
-                border = BorderStroke(1.dp, PlumLine),
+                color = WhisprSurface,
+                border = BorderStroke(1.dp, WhisprLine),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -398,7 +398,7 @@ fun SnippetsScreen(
                     Text(
                         text = "Add snippet",
                         style = MaterialTheme.typography.titleMedium,
-                        color = WarmWhiteInk,
+                        color = WhisprInk,
                     )
                     OutlinedTextField(
                         value = triggerDraft,
@@ -406,7 +406,7 @@ fun SnippetsScreen(
                         label = { Text("Trigger phrase (e.g. my booking link)") },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
-                        colors = voxaFieldColors(),
+                        colors = whisprFieldColors(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("snippet_trigger_input"),
@@ -418,7 +418,7 @@ fun SnippetsScreen(
                         minLines = 2,
                         maxLines = 4,
                         shape = RoundedCornerShape(12.dp),
-                        colors = voxaFieldColors(),
+                        colors = whisprFieldColors(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("snippet_expansion_input"),
@@ -433,8 +433,8 @@ fun SnippetsScreen(
                         },
                         enabled = triggerDraft.isNotBlank() && expansionDraft.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = HotPink,
-                            contentColor = WarmWhiteInk,
+                            containerColor = WhisprAccent,
+                            contentColor = WhisprInk,
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -459,7 +459,7 @@ fun SnippetsScreen(
                             .padding(24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator(color = HotPink)
+                        CircularProgressIndicator(color = WhisprAccent)
                     }
                 }
             }
@@ -467,7 +467,7 @@ fun SnippetsScreen(
                 item {
                     Text(
                         text = snippetsState.message,
-                        color = SoftRose,
+                        color = WhisprError,
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
@@ -477,14 +477,14 @@ fun SnippetsScreen(
                     item {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = StudioCard,
-                            border = BorderStroke(1.dp, PlumLine),
+                            color = WhisprSurface,
+                            border = BorderStroke(1.dp, WhisprLine),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
                                 text = "No snippets yet.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MutedMauve,
+                                color = WhisprMuted,
                                 modifier = Modifier.padding(20.dp),
                             )
                         }
@@ -517,8 +517,8 @@ private fun SnippetRow(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = StudioCard,
-        border = BorderStroke(1.dp, PlumLine),
+        color = WhisprSurface,
+        border = BorderStroke(1.dp, WhisprLine),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -531,7 +531,7 @@ private fun SnippetRow(
                 label = { Text("Trigger") },
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp),
-                colors = voxaFieldColors(),
+                colors = whisprFieldColors(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("snippet_row_trigger_${snippet.id}"),
@@ -543,12 +543,12 @@ private fun SnippetRow(
                 minLines = 2,
                 maxLines = 4,
                 shape = RoundedCornerShape(10.dp),
-                colors = voxaFieldColors(),
+                colors = whisprFieldColors(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("snippet_row_expansion_${snippet.id}"),
             )
-            HorizontalDivider(color = PlumLine.copy(alpha = 0.5f))
+            HorizontalDivider(color = WhisprLine.copy(alpha = 0.5f))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -557,7 +557,7 @@ private fun SnippetRow(
                 if (hasChanges && trigger.isNotBlank() && expansion.isNotBlank()) {
                     Button(
                         onClick = { onSave(trigger.trim(), expansion.trim()) },
-                        colors = ButtonDefaults.buttonColors(containerColor = HotPink, contentColor = WarmWhiteInk),
+                        colors = ButtonDefaults.buttonColors(containerColor = WhisprAccent, contentColor = WhisprInk),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.testTag("snippet_save_${snippet.id}"),
                     ) {
@@ -574,7 +574,7 @@ private fun SnippetRow(
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
                         contentDescription = "Delete snippet",
-                        tint = MutedMauve,
+                        tint = WhisprMuted,
                     )
                 }
             }
@@ -583,11 +583,11 @@ private fun SnippetRow(
 }
 
 @Composable
-internal fun voxaFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = HotPink,
-    unfocusedBorderColor = PlumLine,
-    focusedTextColor = WarmWhiteInk,
-    unfocusedTextColor = WarmWhiteInk,
-    focusedLabelColor = HotPink,
-    unfocusedLabelColor = MutedMauve,
+internal fun whisprFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = WhisprAccent,
+    unfocusedBorderColor = WhisprLine,
+    focusedTextColor = WhisprInk,
+    unfocusedTextColor = WhisprInk,
+    focusedLabelColor = WhisprAccent,
+    unfocusedLabelColor = WhisprMuted,
 )

@@ -76,7 +76,7 @@ test("UserConfig: owner create, partial update, shadow field & immutable rejecti
       engine: "gemini",
       mode: "clean",
       lang: "en",
-      wakeName: "Voxa",
+      wakeName: "Whispr",
       customInstructions: "Write concisely.",
       autoPaste: true,
       aiClean: true,
@@ -236,14 +236,14 @@ test("DictionaryTerm & Snippet: owner create, partial update, delete, and bounds
     snipRef.set({
       userId: ALICE_UID,
       trigger: "my booking link",
-      expansionText: "https://cal.com/voxa",
+      expansionText: "https://cal.com/whispr",
       createdAt: ts,
       updatedAt: ts,
     })
   );
   await assertSucceeds(
     snipRef.update({
-      expansionText: "https://cal.com/voxa-updated",
+      expansionText: "https://cal.com/whispr-updated",
       updatedAt: new Date(Date.now() - 1000),
     })
   );

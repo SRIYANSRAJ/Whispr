@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "769742956428-p7qu3s5jun6kdo6lhbj9m9o58h41smkd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.voxadictation.lxdhux",
+            "certificate_hash": "710249b43f1d8070ca155b8ba67cc0fe3db7d1ac"
+          }
+        },
+        {
           "client_id": "769742956428-orn8fll67v4sig9o7250jh6oob4ak5jt.apps.googleusercontent.com",
           "client_type": 3
         }

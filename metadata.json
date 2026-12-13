@@ -1,5 +1,5 @@
 {
-  "name": "Voxa",
+  "name": "Whispr",
   "description": "Studio-grade voice dictation with floating pill, Accessibility auto-paste, Gemini AI, Groq Whisper, and cloud sync.",
   "requestFramePermissions": [],
   "majorCapabilities": [

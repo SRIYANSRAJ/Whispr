@@ -9,6 +9,9 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -93,6 +96,14 @@ fun attemptAutoSignIn(
     }
 }
 
+/**
+ * Starts the Google sign-in sheet.
+ *
+ * 1. Tries the "Sign in with Google" button flow (always shows an account chooser).
+ * 2. If Credential Manager reports "no credential" it retries with the generic Google ID flow,
+ *    which lets the user add / pick any account on the device.
+ * 3. Any failure is turned into a readable message instead of a silent no-op.
+ */
 fun onGoogleSignInClicked(
     context: Context,
     credentialManager: CredentialManager,
@@ -108,18 +119,33 @@ fun onGoogleSignInClicked(
     val clientId = try {
         context.getString(R.string.default_web_client_id)
     } catch (_: Exception) {
-        onAuthError("Google Sign-In configuration missing: default_web_client_id not found.")
+        onAuthError("Google Sign-In configuration missing: default_web_client_id not found. Re-download google-services.json from Firebase.")
         return
     }
 
-    val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
-    val request = GetCredentialRequest.Builder()
-        .addCredentialOption(signInOption)
+    val buttonFlow = GetCredentialRequest.Builder()
+        .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId = clientId).build())
+        .build()
+
+    val fallbackFlow = GetCredentialRequest.Builder()
+        .addCredentialOption(
+            GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(false)
+                .setServerClientId(clientId)
+                .setAutoSelectEnabled(false)
+                .build()
+        )
         .build()
 
     scope.launch {
         try {
-            val cred = credentialManager.getCredential(activity, request).credential
+            val result = try {
+                credentialManager.getCredential(activity, buttonFlow)
+            } catch (e: NoCredentialException) {
+                Log.w("Auth", "Sign-in button flow had no credential, trying fallback", e)
+                credentialManager.getCredential(activity, fallbackFlow)
+            }
+            val cred = result.credential
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
                 Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
@@ -134,9 +160,21 @@ fun onGoogleSignInClicked(
             throw e
         } catch (e: Exception) {
             Log.e("Auth", "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "Sign in failed.")
+            onAuthError(friendlySignInError(e))
         }
     }
+}
+
+private fun friendlySignInError(e: Exception): String = when (e) {
+    is NoCredentialException ->
+        "Google couldn't find a usable account. Make sure a Google account is added on this phone, " +
+            "and that this build's SHA-1 fingerprint is registered in Firebase (see README → Google sign-in)."
+    is GetCredentialProviderConfigurationException ->
+        "Google Play services is missing or out of date. Update it and try again."
+    is GetCredentialException ->
+        "Google sign-in failed (${e.type.substringAfterLast('.')}). " +
+            (e.message?.takeIf { it.isNotBlank() } ?: "Check your connection and Firebase setup.")
+    else -> e.localizedMessage?.takeIf { it.isNotBlank() } ?: "Sign in failed. Please try again."
 }
 
 fun signOut(

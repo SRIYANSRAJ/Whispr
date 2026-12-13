@@ -16,7 +16,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Voxa">
+        android:theme="@style/Theme.Whispr">
 
         <activity
             android:name=".MainActivity"
@@ -35,7 +35,7 @@
             android:foregroundServiceType="microphone" />
 
         <service
-            android:name=".service.VoxaAccessibilityService"
+            android:name=".service.WhisprAccessibilityService"
             android:exported="true"
             android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -44,7 +44,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.accessibilityservice"
-                android:resource="@xml/voxa_accessibility_config" />
+                android:resource="@xml/whispr_accessibility_config" />
         </service>
     </application>
 

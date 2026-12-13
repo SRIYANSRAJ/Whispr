@@ -14,7 +14,7 @@ import com.example.ai.TextCleanupPipeline
 import com.example.audio.AudioCaptureManager
 import com.example.audio.OnDeviceSpeechManager
 import com.example.data.LocalPreferencesRepository
-import com.example.data.VoxaFirestoreRepository
+import com.example.data.WhisprFirestoreRepository
 import com.example.model.AudioDevicePreference
 import com.example.model.DictationPhase
 import com.example.model.DictionaryTerm
@@ -43,7 +43,7 @@ import java.util.Locale
 class DictationCoordinator(
     private val appContext: Context,
     val localPrefsRepo: LocalPreferencesRepository,
-    val firestoreRepo: VoxaFirestoreRepository,
+    val firestoreRepo: WhisprFirestoreRepository,
     val audioCapture: AudioCaptureManager,
     val onDeviceSpeech: OnDeviceSpeechManager,
     val geminiAi: GeminiAiService,
@@ -128,7 +128,7 @@ class DictationCoordinator(
         Settings.canDrawOverlays(appContext)
 
     fun isAccessibilityEnabled(): Boolean =
-        VoxaAccessibilityService.isConnected.value
+        WhisprAccessibilityService.isConnected.value
 
     fun isEngineReady(config: UserConfig = currentConfig, local: LocalPrefs = currentLocalPrefs): Boolean {
         return when (config.resolvedEngine()) {
@@ -286,7 +286,7 @@ class DictationCoordinator(
                     snippets = snipSnapshot,
                     selectedTextProvider = {
                         if (recordingFromOverlay) {
-                            VoxaAccessibilityService.current()?.getSelectedText().orEmpty()
+                            WhisprAccessibilityService.current()?.getSelectedText().orEmpty()
                         } else {
                             inAppSelectionText
                         }
@@ -329,7 +329,7 @@ class DictationCoordinator(
 
                 var pasted = false
                 if (cfg.autoPaste) {
-                    val acc = VoxaAccessibilityService.current()
+                    val acc = WhisprAccessibilityService.current()
                     if (acc != null && recordingFromOverlay) {
                         _phase.value = DictationPhase.Pasting
                         val pasteStartMs = System.currentTimeMillis()
@@ -373,7 +373,7 @@ class DictationCoordinator(
 
     fun copyToClipboard(text: String) {
         val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("Voxa Dictation", text))
+        clipboard.setPrimaryClip(ClipData.newPlainText("Whispr Dictation", text))
     }
 
     fun testPasteInThreeSeconds() {
@@ -381,9 +381,9 @@ class DictationCoordinator(
             _liveReadout.value = "Switch to any text field — pasting test in 3 seconds…"
             logDiag("Test paste armed (3s countdown)")
             delay(3_000L)
-            val testText = "Hello from Voxa"
+            val testText = "Hello from Whispr"
             copyToClipboard(testText)
-            val ok = VoxaAccessibilityService.current()?.injectText(
+            val ok = WhisprAccessibilityService.current()?.injectText(
                 text = testText,
                 replaceSelection = false,
                 pressEnter = false,
@@ -409,7 +409,7 @@ class DictationCoordinator(
     }
 }
 
-object VoxaGraph {
+object WhisprGraph {
     @Volatile
     private var coordinatorInstance: DictationCoordinator? = null
 
@@ -425,7 +425,7 @@ object VoxaGraph {
                 DictationCoordinator(
                     appContext = appCtx,
                     localPrefsRepo = LocalPreferencesRepository(appCtx),
-                    firestoreRepo = VoxaFirestoreRepository(db),
+                    firestoreRepo = WhisprFirestoreRepository(db),
                     audioCapture = AudioCaptureManager(appCtx),
                     onDeviceSpeech = OnDeviceSpeechManager(appCtx),
                     geminiAi = gemini,

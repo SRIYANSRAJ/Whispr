@@ -34,12 +34,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.model.DictationMode
 import com.example.model.UserConfig
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.MutedMauve
-import com.example.ui.theme.ObsidianCanvas
-import com.example.ui.theme.PlumLine
-import com.example.ui.theme.StudioCard
-import com.example.ui.theme.WarmWhiteInk
+import com.example.ui.theme.WhisprAccent
+import com.example.ui.theme.WhisprMuted
+import com.example.ui.theme.WhisprBg
+import com.example.ui.theme.WhisprLine
+import com.example.ui.theme.WhisprSurface
+import com.example.ui.theme.WhisprInk
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -70,13 +70,13 @@ fun StyleScreen(
             Text(
                 text = "Style",
                 style = MaterialTheme.typography.headlineLarge,
-                color = WarmWhiteInk,
+                color = WhisprInk,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "How Voxa rewrites what you say before it pastes.",
+                text = "How Whispr rewrites what you say before it pastes.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MutedMauve,
+                color = WhisprMuted,
             )
         }
 
@@ -91,10 +91,10 @@ fun StyleScreen(
                 val isSelected = mode == activeMode
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (isSelected) ObsidianCanvas else StudioCard,
+                    color = if (isSelected) WhisprBg else WhisprSurface,
                     border = BorderStroke(
                         width = if (isSelected) 2.dp else 1.dp,
-                        color = if (isSelected) HotPink else PlumLine,
+                        color = if (isSelected) WhisprAccent else WhisprLine,
                     ),
                     modifier = Modifier
                         .widthIn(min = 160.dp, max = 280.dp)
@@ -110,12 +110,12 @@ fun StyleScreen(
                             text = mode.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (isSelected) HotPink else WarmWhiteInk,
+                            color = if (isSelected) WhisprAccent else WhisprInk,
                         )
                         Text(
                             text = mode.description,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MutedMauve,
+                            color = WhisprMuted,
                         )
                     }
                 }
@@ -126,12 +126,12 @@ fun StyleScreen(
             Text(
                 text = "Custom style instructions",
                 style = MaterialTheme.typography.titleMedium,
-                color = WarmWhiteInk,
+                color = WhisprInk,
             )
             Text(
                 text = "Used when the Custom style is picked.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MutedMauve,
+                color = WhisprMuted,
             )
             OutlinedTextField(
                 value = customDraft,
@@ -140,10 +140,10 @@ fun StyleScreen(
                 maxLines = 6,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = HotPink,
-                    unfocusedBorderColor = PlumLine,
-                    focusedTextColor = WarmWhiteInk,
-                    unfocusedTextColor = WarmWhiteInk,
+                    focusedBorderColor = WhisprAccent,
+                    unfocusedBorderColor = WhisprLine,
+                    focusedTextColor = WhisprInk,
+                    unfocusedTextColor = WhisprInk,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -152,7 +152,7 @@ fun StyleScreen(
             if (customDraft != config.customInstructions) {
                 Button(
                     onClick = { onSaveCustomInstructions(customDraft) },
-                    colors = ButtonDefaults.buttonColors(containerColor = HotPink, contentColor = WarmWhiteInk),
+                    colors = ButtonDefaults.buttonColors(containerColor = WhisprAccent, contentColor = WhisprInk),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.testTag("save_custom_style_button"),
                 ) {
@@ -165,12 +165,12 @@ fun StyleScreen(
             Text(
                 text = "Wake phrase name",
                 style = MaterialTheme.typography.titleMedium,
-                color = WarmWhiteInk,
+                color = WhisprInk,
             )
             Text(
-                text = "Start with \"Hey ${wakeDraft.ifBlank { "Voxa" }}, …\" to give a command instead of dictating. Select text first and Voxa rewrites it in place.",
+                text = "Start with \"Hey ${wakeDraft.ifBlank { "Whispr" }}, …\" to give a command instead of dictating. Select text first and Whispr rewrites it in place.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MutedMauve,
+                color = WhisprMuted,
             )
             OutlinedTextField(
                 value = wakeDraft,
@@ -178,10 +178,10 @@ fun StyleScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = HotPink,
-                    unfocusedBorderColor = PlumLine,
-                    focusedTextColor = WarmWhiteInk,
-                    unfocusedTextColor = WarmWhiteInk,
+                    focusedBorderColor = WhisprAccent,
+                    unfocusedBorderColor = WhisprLine,
+                    focusedTextColor = WhisprInk,
+                    unfocusedTextColor = WhisprInk,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -190,7 +190,7 @@ fun StyleScreen(
             if (wakeDraft.trim() != config.wakeName && wakeDraft.isNotBlank()) {
                 Button(
                     onClick = { onSaveWakeName(wakeDraft.trim()) },
-                    colors = ButtonDefaults.buttonColors(containerColor = HotPink, contentColor = WarmWhiteInk),
+                    colors = ButtonDefaults.buttonColors(containerColor = WhisprAccent, contentColor = WhisprInk),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.testTag("save_wake_name_button"),
                 ) {
