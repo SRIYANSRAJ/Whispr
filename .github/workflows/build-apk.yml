@@ -47,9 +47,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build Release APK
-        run: |
-          ./gradlew :app:dependencies --write-locks --no-daemon
-          ./gradlew :app:assembleRelease --write-locks --no-daemon
+        run: ./gradlew :app:assembleRelease --no-daemon
 
       - name: Stage APK for release
         run: |
@@ -63,13 +61,6 @@ jobs:
         with:
           name: whispr-release-apk
           path: Whispr-release.apk
-          if-no-files-found: error
-
-      - name: Upload Gradle dependency locks
-        uses: actions/upload-artifact@v4
-        with:
-          name: gradle-dependency-locks
-          path: app/gradle.lockfile
           if-no-files-found: error
 
   publish-release:
