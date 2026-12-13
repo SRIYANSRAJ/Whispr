@@ -175,7 +175,7 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
 
                 Button(
                     onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         isLoading = true
                         errorMessage = null
                         onGoogleSignInClicked(

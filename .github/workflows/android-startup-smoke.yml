@@ -26,21 +26,8 @@ jobs:
         with:
           packages: platform-tools platforms;android-36 build-tools;36.0.0
 
-      - name: Regenerate dependency locks for the current toolchain
-        run: |
-          rm -f app/gradle.lockfile
-          ./gradlew :app:dependencies --write-locks --no-daemon
-
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --write-locks --no-daemon
-
-      - name: Upload regenerated dependency locks
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gradle-dependency-locks
-          path: app/gradle.lockfile
-          if-no-files-found: ignore
+        run: ./gradlew :app:assembleDebug --no-daemon
 
       - name: Install, launch, and check process
         uses: reactivecircus/android-emulator-runner@v2
