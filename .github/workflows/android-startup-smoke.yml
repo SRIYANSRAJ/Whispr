@@ -29,6 +29,11 @@ jobs:
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
+      - name: Inspect debug APK manifest
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree app/build/outputs/apk/debug/app-debug.apk AndroidManifest.xml > app-debug-manifest.txt
+          grep -E 'E: (activity|action|category)|A: android:name|A: android:exported' app-debug-manifest.txt
+
       - name: Install, launch, and check process
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -53,6 +58,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-startup-log
-          path: startup-logcat.txt
+          name: android-startup-diagnostics
+          path: |
+            startup-logcat.txt
+            app-debug-manifest.txt
+            app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: ignore
