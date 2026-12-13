@@ -53,7 +53,7 @@ jobs:
             sleep 15
             adb logcat -d -v threadtime > startup-logcat.txt
             adb shell pidof com.aistudio.voxadictation.lxdhux || { cat startup-logcat.txt; exit 1; }
-            grep -A2 'FATAL EXCEPTION' startup-logcat.txt | grep -q 'Process: com.aistudio.voxadictation.lxdhux' && { cat startup-logcat.txt; exit 1; }
+            grep -A2 'FATAL EXCEPTION' startup-logcat.txt | grep -q 'Process: com.aistudio.voxadictation.lxdhux' && { cat startup-logcat.txt; exit 1; } || true
 
       - name: Upload startup log
         if: always()
