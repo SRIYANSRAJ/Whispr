@@ -42,7 +42,11 @@ jobs:
           script: |
             adb logcat -c
             adb install app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.aistudio.voxadictation.lxdhux
+            if ! adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.aistudio.voxadictation.lxdhux; then
+              adb logcat -d -v threadtime > startup-logcat.txt
+              cat startup-logcat.txt
+              exit 1
+            fi
             sleep 15
             adb logcat -d -v threadtime > startup-logcat.txt
             if ! adb shell pidof com.aistudio.voxadictation.lxdhux; then

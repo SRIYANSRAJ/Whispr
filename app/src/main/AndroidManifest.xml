@@ -19,7 +19,7 @@
         android:theme="@style/Theme.Whispr">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -29,13 +29,13 @@
         </activity>
 
         <service
-            android:name=".service.FloatingPillService"
+            android:name="com.example.service.FloatingPillService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
         <service
-            android:name=".service.WhisprAccessibilityService"
+            android:name="com.example.service.WhisprAccessibilityService"
             android:exported="true"
             android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
